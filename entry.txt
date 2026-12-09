@@ -1,0 +1,1 @@
+My agent logs every tool it calls, so I checked the log for the midnight charge on my card. The last entry was a tool I never gave it, calling a number I never dialed — and it had marked the task complete.
