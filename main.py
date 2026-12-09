@@ -22,6 +22,13 @@ EXPECTED_PARTS = 2
 MAX_CHARS = 280
 
 
+def assert_single_line(story: str) -> None:
+    """Check the story is exactly one line ending in a full stop."""
+    assert story == story.strip(), "story has leading/trailing whitespace"
+    assert story.endswith("."), "story must end with a full stop"
+    assert "\n" not in story, "story must be exactly one line"
+
+
 def validate(story: str) -> list:
     """Validate the story before anything is written to disk."""
     parts = story.split(". ")
@@ -32,15 +39,20 @@ def validate(story: str) -> list:
     assert 1 <= len(story) <= MAX_CHARS, (
         f"story is {len(story)} chars, must be 1-{MAX_CHARS}"
     )
-    assert story == story.strip(), "story has leading/trailing whitespace"
-    assert story.endswith("."), "story must end with a full stop"
-    assert "\n" not in story, "story must be exactly one line"
+    assert_single_line(story)
     return parts
 
 
 def main() -> None:
     parts = validate(STORY)
     assert len(parts) == EXPECTED_PARTS
+    # Second, independent check of the exact bytes about to be written:
+    # the em-dash (U+2014) is 3 bytes in UTF-8, so the encoded form is
+    # 2 bytes longer than the 205-character string.
+    encoded = STORY.encode("utf-8")
+    assert 1 <= len(STORY) <= MAX_CHARS
+    assert len(encoded) == len(STORY) + 2
+    assert encoded.decode("utf-8") == STORY
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
         f.write(STORY)
 
